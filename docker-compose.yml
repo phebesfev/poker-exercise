@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    container_name: poker_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"   # optional: expose for debugging
+
+  api:
+    build: ./backend
+    container_name: poker_api
+    environment:
+      DATABASE_DSN: postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    command: ["/app/wait-for-postgres.sh"]
+
+  web:
+    build: ./frontend
+    container_name: poker_web
+    depends_on:
+      - api
+    ports:
+      - "3001:3000"
+
+
+volumes:
+  db-data:
